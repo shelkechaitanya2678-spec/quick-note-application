@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Quick Note Application — create, view, search, and delete notes instantly with persistent JSON storage." />
+  <title>Quick Note — Simple Note Taking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="13" y2="17"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Quick Note</h1>
+          <p class="brand-subtitle">Fast, minimal notes powered by Express &amp; JSON</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="note-badge" id="headerNoteCount" aria-live="polite">0 notes</span>
+        <button type="button" class="btn btn-secondary btn-icon" id="refreshBtn" title="Refresh notes" aria-label="Refresh notes">
+          <svg class="icon-refresh" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          <span class="btn-label-desktop">Refresh</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Composer Panel -->
+    <section class="composer-panel" aria-labelledby="composer-heading">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 id="composer-heading" class="panel-title">New Note</h2>
+          <span class="shortcut-hint">Ctrl + Enter</span>
+        </div>
+
+        <form id="noteForm" novalidate>
+          <div id="formErrorBanner" class="alert alert-error hidden" role="alert"></div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="noteTitle">Title</label>
+              <span class="char-count" id="titleCount">0 / 120</span>
+            </div>
+            <input
+              type="text"
+              id="noteTitle"
+              name="title"
+              placeholder="e.g., Sprint planning takeaways"
+              maxlength="120"
+              autocomplete="off"
+              required
+            />
+            <p class="field-error hidden" id="titleError" role="alert"></p>
+          </div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="noteContent">Content</label>
+              <span class="char-count" id="contentCount">0 / 2000</span>
+            </div>
+            <textarea
+              id="noteContent"
+              name="content"
+              rows="6"
+              placeholder="Write your note here..."
+              maxlength="2000"
+              required
+            ></textarea>
+            <p class="field-error hidden" id="contentError" role="alert"></p>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost" id="clearFormBtn">Clear</button>
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+              <span class="spinner hidden" aria-hidden="true"></span>
+              <span class="btn-text">Add Note</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Notes List Panel -->
+    <section class="notes-panel" aria-labelledby="notes-heading">
+      <div class="notes-toolbar">
+        <div class="toolbar-title-group">
+          <h2 id="notes-heading" class="section-title">Your Notes</h2>
+          <span class="count-pill" id="filteredCount">0</span>
+        </div>
+
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search notes..."
+            aria-label="Search notes"
+          />
+          <button type="button" class="search-clear hidden" id="searchClearBtn" aria-label="Clear search">&times;</button>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loadingState" class="notes-grid" aria-label="Loading notes">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+
+      <!-- Error State -->
+      <div id="errorState" class="state-card hidden" role="alert">
+        <div class="state-icon state-icon-error" aria-hidden="true">!</div>
+        <h3>Could not load notes</h3>
+        <p id="errorStateMessage">Please check that the server is running and try again.</p>
+        <button type="button" class="btn btn-primary" id="retryBtn">Try Again</button>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="state-card hidden">
+        <div class="state-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="12" y1="18" x2="12" y2="12"></line>
+            <line x1="9" y1="15" x2="15" y2="15"></line>
+          </svg>
+        </div>
+        <h3 id="emptyStateTitle">No notes yet</h3>
+        <p id="emptyStateMessage">Create your first note using the form to get started.</p>
+      </div>
+
+      <!-- Notes Grid -->
+      <div id="notesGrid" class="notes-grid hidden" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p>Quick Note Application &bull; Built with Node.js, Express, HTML5, CSS3 &amp; Vanilla JavaScript</p>
+    </div>
+  </footer>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" aria-describedby="deleteModalDesc">
+    <div class="modal-card">
+      <h3 id="deleteModalTitle" class="modal-title">Delete this note?</h3>
+      <p id="deleteModalDesc" class="modal-desc">
+        Are you sure you want to permanently delete <strong id="deleteNoteTitle"></strong>? This action cannot be undone.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+          <span class="spinner hidden" aria-hidden="true"></span>
+          <span class="btn-text">Delete Note</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

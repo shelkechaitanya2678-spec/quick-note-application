@@ -1,0 +1,14 @@
+[
+  {
+    "id": "1618bbe2-04b0-4169-9d79-064a18fccbc0",
+    "title": "pass",
+    "content": "1234567",
+    "createdAt": "2026-12-30T18:00:05.969Z"
+  },
+  {
+    "id": "f9e8d7c6-b5a4-4321-9876-543210fedcba",
+    "title": "REST API Endpoints",
+    "content": "GET /notes retrieves all notes.\nPOST /notes creates a new note.\nDELETE /notes/:id removes a note by its ID.",
+    "createdAt": "2026-12-30T17:35:00.000Z"
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "name": "quick-note-application",
+  "version": "1.0.0",
+  "description": "A full-stack Quick Note Application built with Node.js, Express.js, HTML5, CSS3, JavaScript, and JSON file storage.",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "notes",
+    "crud",
+    "rest-api",
+    "full-stack"
+  ],
+  "author": "Chaitanya Shelke",
+  "license": "ISC",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0"
+  }
+}
